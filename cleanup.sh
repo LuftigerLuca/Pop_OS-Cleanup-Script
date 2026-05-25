@@ -1,5 +1,4 @@
 #!/bin/bash
-
 set -euo pipefail
 
 # colors & formatting
@@ -25,11 +24,10 @@ echo "╚═══════════════════════�
 echo -e "${RESET}"
 
 # 1. APT
-header "APT - cleanup"
+header "APT - Cleanup"
 sudo apt-get autoremove --purge -y
 sudo apt-get autoclean -y
 ok "APT cleaned"
-
 # 2. Flatpak
 header "Flatpak - cleanup"
 if command -v flatpak &>/dev/null; then
@@ -37,4 +35,21 @@ if command -v flatpak &>/dev/null; then
     ok "Flatpak cleaned"
 else
     info "Flatpak is not installed. Skipped."
+fi
+
+# 3. Systemd Journal
+header "Systemd Journal – delete entries older than 2 weeks"
+sudo journalctl --vacuum-time=2weeks
+ok "Journal cleaned"
+
+# 5. Trash
+header "Empty trash"
+TRASH_DIR="$HOME/.local/share/Trash"
+if [ -d "$TRASH_DIR" ]; then
+    trash_size=$(du -sh "$TRASH_DIR" 2>/dev/null | cut -f1)
+    rm -rf "$TRASH_DIR/files/"* "$TRASH_DIR/info/"* 2>/dev/null || true
+    freed "$trash_size"
+    ok "Trash emptied"
+else
+    info "Trash is empty or does not exist"
 fi
