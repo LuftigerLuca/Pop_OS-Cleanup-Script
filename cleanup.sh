@@ -53,3 +53,13 @@ if [ -d "$TRASH_DIR" ]; then
 else
     info "Trash is empty or does not exist"
 fi
+
+# Summary
+after=$(df / --output=used | tail -1)
+total_freed=$(( (before - after) / 1024 ))
+echo -e "\n${BOLD}"
+echo "╔══════════════════════════════════════════╗"
+echo "║              Summary                     ║"
+echo "╚══════════════════════════════════════════╝"
+echo -e "${RESET}"
+echo -e "  ${GREEN}${BOLD}💾 Total freed: ${total_freed} MB${RESET}"
